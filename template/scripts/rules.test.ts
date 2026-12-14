@@ -3,12 +3,20 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { appFiles } from './no-app-yet.ts'
-import { highRiskFiles, problemsWith } from './pr-rules.ts'
+import { highRiskFiles, type PullRequest, problemsWith, type Rules } from './pr-rules.ts'
 import { blockersOf, nextIssue } from './queue.ts'
 
-const { highRisk } = JSON.parse(readFileSync('.github/risk.json', 'utf8')) as { highRisk: string[] }
-const good = { title: 'feat(web): add the contact form', body: 'Closes #12', author: 'someone', labels: [] as string[], files: ['app/page.tsx'] }
-const problems = (change: Partial<typeof good>) => problemsWith({ ...good, ...change }, highRisk)
+const rules = JSON.parse(readFileSync('.github/pr-rules.json', 'utf8')) as Rules
+const owner = rules.approvers[0]
+const good: PullRequest = {
+  title: 'feat(web): add the contact form',
+  body: 'Closes #12',
+  author: 'someone',
+  files: ['app/page.tsx'],
+  deleted: [],
+  manifests: [],
+}
+const problems = (change: Partial<PullRequest>) => problemsWith({ ...good, ...change }, rules)
 const issue = (number: number, labels = ['ready'], body = '') => ({ number, title: `Issue ${number}`, body, labels })
 
 test('an ordinary pull request passes', () => assert.deepEqual(problems({}), []))
@@ -27,15 +35,39 @@ test('Dependabot needs no issue, but still needs approval for high-risk files', 
   assert.equal(problems({ ...bot, files: ['.github/workflows/ci.yml'] }).length, 1)
 })
 
-test('a high-risk change waits for the owner', () => {
-  assert.match(problems({ files: ['src/auth/login.ts'] })[0], /src\/auth\/login\.ts/)
-  assert.deepEqual(problems({ files: ['src/auth/login.ts'], labels: ['owner-approved'] }), [])
+test('a high-risk change waits for the owner, and only the owner can approve it', () => {
+  const files = ['src/auth/login.ts']
+  assert.match(problems({ files })[0], /src\/auth\/login\.ts/)
+  assert.equal(problems({ files, approvedBy: 'someone-else' }).length, 1)
+  assert.deepEqual(problems({ files, approvedBy: owner }), [])
+})
+
+test('changing a command in package.json waits, so a check cannot be switched off quietly', () => {
+  const before = { scripts: { 'check:app': 'vitest run' } }
+  const manifests = [{ path: 'package.json', before, after: { scripts: { 'check:app': 'true' } } }]
+  assert.match(problems({ manifests })[0], /check:app/)
+  assert.match(problems({ manifests: [{ path: 'package.json', before, after: {} }] })[0], /check:app/)
+  assert.deepEqual(problems({ manifests, approvedBy: owner }), [])
+})
+
+test('a new package waits, and a version update does not', () => {
+  const before = { dependencies: { next: '1.0.0' } }
+  const change = (after: object) => problems({ manifests: [{ path: 'package.json', before, after: { ...after } }] })
+  assert.match(change({ dependencies: { next: '1.0.0', leftpad: '1.0.0' } })[0], /leftpad/)
+  assert.deepEqual(change({ dependencies: { next: '1.0.1' } }), [])
+  assert.deepEqual(change({ devDependencies: { next: '1.0.0' } }), [])
+})
+
+test('deleting a test waits for the owner', () => {
+  for (const file of ['tests/e2e/site.ts', 'src/cart.test.ts', 'app/form.spec.tsx'])
+    assert.equal(problems({ files: [file], deleted: [file] }).length, 1, file)
+  assert.deepEqual(problems({ files: ['src/old.ts'], deleted: ['src/old.ts'] }), [])
 })
 
 test('the risk list covers the workflow itself and sensitive code', () => {
-  const risky = ['.github/risk.json', '.claude/skills/work-queue/SKILL.md', 'scripts/check-pr.ts', 'src/auth.ts', 'src/cms/access.ts', 'apps/api/src/payments/pay.ts', 'app/api/webhooks/stripe/route.ts', 'Dockerfile']
-  assert.deepEqual(highRiskFiles(risky, highRisk), risky)
-  assert.deepEqual(highRiskFiles(['app/about/page.tsx', 'docs/spec.md', 'package.json'], highRisk), [])
+  const risky = ['.github/pr-rules.json', '.claude/skills/work-queue/SKILL.md', 'scripts/check-pr.ts', 'src/auth.ts', 'src/cms/access.ts', 'apps/api/src/payments/pay.ts', 'app/api/webhooks/stripe/route.ts', 'Dockerfile', 'playwright.config.ts']
+  assert.deepEqual(highRiskFiles(risky, rules.highRisk), risky)
+  assert.deepEqual(highRiskFiles(['app/about/page.tsx', 'docs/spec.md', 'package.json'], rules.highRisk), [])
 })
 
 test('the queue takes the lowest-numbered issue the owner approved', () => {

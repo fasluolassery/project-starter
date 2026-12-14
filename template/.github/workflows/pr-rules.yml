@@ -1,11 +1,14 @@
 name: PR rules
 
+# pull_request_target runs main's copy of this file, so a pull request can't change its own gate.
+# That is only safe while nothing here checks out or runs the pull request's code. Keep it that way.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
+  issues: read
   pull-requests: write # Only to take the approval label off when new commits arrive.
 
 concurrency:
@@ -17,23 +20,19 @@ jobs:
     name: PR rules
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
     steps:
-      # The rules come from main, so a pull request can't loosen them for itself.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
-      - uses: actions/setup-node@v7
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: New commits need a new approval
         if: github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'owner-approved')
         run: gh pr edit "$PR" --repo "$REPO" --remove-label owner-approved
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
       - run: node scripts/check-pr.ts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}

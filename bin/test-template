@@ -19,4 +19,15 @@ must_fail "a vague commit message" git commit --allow-empty -m "stuff"
 mkdir app && echo 'export default 1' > app/page.tsx
 must_fail "an app with no checks" npm run check
 must_fail "an app with no browser tests" npm run test:e2e
-echo "The template works."
+
+# A project made from the last released version can take this one, and keeps its own work.
+last=$(git -C "$root" describe --tags --abbrev=0)
+"$root/bin/starter" new "$tmp/older" --vcs-ref "$last" --defaults -d project_name=Older -d description=Older
+cd "$tmp/older"
+echo "REQ-001 our own spec" >> docs/spec.md
+echo "- Our own rule." >> AGENTS.md
+git commit -qam "docs: our own work"
+"$root/bin/starter" update "$tmp/older" --vcs-ref HEAD
+grep -q "our own spec" docs/spec.md && grep -q "Our own rule" AGENTS.md
+npm run check
+echo "The template works, and $last can be updated to it."

@@ -1,4 +1,6 @@
 {
+  "approvers": ["{{ github_owner }}"],
+  "requireIssue": true,
   "highRisk": [
     ".github/**",
     ".claude/**",
@@ -6,8 +8,15 @@
     "AGENTS.md",
     "CLAUDE.md",
     "scripts/**",
+    ".npmrc",
+    ".nvmrc",
     "**/Dockerfile",
     "**/docker-compose*.yml",
+    "**/eslint.config.*",
+    "**/biome.json",
+    "**/tsconfig*.json",
+    "**/vitest.config.*",
+    "**/playwright.config.*",
     "**/auth/**",
     "**/auth.*",
     "**/access/**",

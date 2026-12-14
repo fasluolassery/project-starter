@@ -20,10 +20,12 @@ The template has no app code on purpose, so every project starts on current vers
    | `npm run db:up` | Start the local database and wait for it. Leave out if there is none |
    | `npm run dev` | Run the app while working on it |
 
+   | `npm run deploy:staging`, `npm run deploy:production` | Deploy the checked-out commit, test that the live address answers with it, and fail if not. Add them once hosting is chosen (`docs/release.md`) |
+
    Both checks must work on a fresh checkout with no secrets.
 6. **Write the first browser tests,** for a phone and a computer size: each page loads, has no console errors, doesn't scroll sideways and passes an accessibility scan. An unknown address gives a 404.
 7. **Prove that the checks work.** Break a type, a test and a page, one at a time. Each must fail. Undo each one.
-8. **Mark the risk.** Add this stack's sign-in, access, payment, migration and settings files to `.github/risk.json`.
+8. **Mark the risk.** Add this stack's sign-in, access, payment, migration and settings files to `.github/pr-rules.json`.
 9. **Keep it current.** In `.github/dependabot.yml`, group packages that must move together.
 10. **Write `docs/stack.md`:** where things are, how to run it the first time, and known limits.
 

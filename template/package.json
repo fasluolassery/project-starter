@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "check": "npm run test:rules && npm run check:app",
     "check:app": "node scripts/no-app-yet.ts check:app",

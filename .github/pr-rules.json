@@ -1,0 +1,5 @@
+{
+  "approvers": ["fasluolassery"],
+  "requireIssue": false,
+  "highRisk": [".github/**", ".nvmrc", "bin/**", "copier.yml", "requirements.txt", "template/.claude/**", "template/.github/**", "template/.husky/**", "template/scripts/**", "template/AGENTS.md.jinja"]
+}

@@ -18,7 +18,7 @@
 | Medium | New pages, features, content types | Same, after a review by the `pr-reviewer` agent |
 | High | Sign-in, access rules, payments, deleting data, CI, these rules | Waits for the owner |
 
-`.github/risk.json` lists the high-risk files, and the "PR rules" check enforces it. Treat a change as high risk if it *acts* like one, even when its files aren't listed, and add the missing path in the same pull request. A new package or paid service is always the owner's decision.
+`.github/pr-rules.json` lists the high-risk files, and the "PR rules" check enforces it. The check also stops deleted tests, new packages and changed `package.json` commands. Treat a change as high risk if it *acts* like one, even when its files aren't listed, and add the missing path in the same pull request. A new package or paid service is always the owner's decision.
 
 ## How work flows
 
@@ -26,7 +26,8 @@
 2. **Set up:** `/setup-stack` adds the newest version of the chosen stack, with real checks.
 3. **Approve:** the owner labels issues `ready`.
 4. **Build:** `/work-queue` takes ready issues one at a time, up to a merged pull request.
-5. **Learn:** `/retro` sends improvements back to the starter template.
+5. **Release:** `main` goes to staging. The owner releases it: [`docs/release.md`](docs/release.md).
+6. **Learn:** `/retro` sends improvements back to the starter template.
 
 ## Each change
 

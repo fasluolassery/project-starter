@@ -4,8 +4,13 @@
 #   npm run github:check   the work queue runs this before it starts
 set -euo pipefail
 
-checks=("Checks" "Browser tests" "Secret scan" "PR rules")
+checks=("Checks" "Browser tests" "Secret scan" "Dependency review" "PR rules")
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+
+optional() {
+  local what=$1; shift
+  if gh api "$@" >/dev/null 2>&1; then echo "on:      $what"; else echo "REFUSED: $what" >&2; fi
+}
 
 setup() {
   local contexts
@@ -30,6 +35,26 @@ setup() {
     -F allow_auto_merge=true -F delete_branch_on_merge=true \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null
+
+  # Security settings. A plan may not include all of them, so each one says if it was refused.
+  optional "security alerts for packages" --method PUT "repos/$repo/vulnerability-alerts"
+  optional "automatic security fixes" --method PUT "repos/$repo/automated-security-fixes"
+  optional "private reports of security problems" --method PUT "repos/$repo/private-vulnerability-reporting"
+  optional "blocking pushes that contain secrets" --method PATCH "repos/$repo" \
+    -f 'security_and_analysis[secret_scanning][status]=enabled' \
+    -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
+  optional "code scanning" --method PATCH "repos/$repo/code-scanning/default-setup" -f state=configured
+  optional "read-only workflows by default" --method PUT "repos/$repo/actions/permissions/workflow" \
+    -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+  optional "actions pinned to exact commits" --method PUT "repos/$repo/actions/permissions" \
+    -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+
+  # Only main can deploy, and the person running this approves each release.
+  optional "staging environment" --method PUT "repos/$repo/environments/staging" \
+    -F 'deployment_branch_policy[protected_branches]=true' -F 'deployment_branch_policy[custom_branch_policies]=false'
+  optional "production approval" --method PUT "repos/$repo/environments/production" \
+    -F 'reviewers[][type]=User' -F "reviewers[][id]=$(gh api user --jq .id)" \
+    -F 'deployment_branch_policy[protected_branches]=true' -F 'deployment_branch_policy[custom_branch_policies]=false'
 
   gh label create ready --color 0E8A16 --description "The owner approved this for the queue" --force
   gh label create in-progress --color FBCA04 --description "Being worked on" --force

@@ -13,3 +13,4 @@ types: all
 - [owner] GOAL-07: The contract says who owns the code, designs, domain and accounts, and how changes are priced.
 - [review] GOAL-08: The biggest risks are listed with what would show each one early. The riskiest part is tried first.
 - [review] GOAL-09: Dates that can't move are known, and so are the people whose answers the work waits for.
+- [review] GOAL-10: Three to five competitors or similar products were tried as a user would: what they do well, what people complain about, and where this one is different.

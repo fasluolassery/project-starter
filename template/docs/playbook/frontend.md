@@ -16,3 +16,4 @@ types: all
 - [review] FRONT-10: A crash in one part doesn't blank the page, and is reported.
 - [review] FRONT-11: No secret and no hidden permission check exists only in the browser.
 - [review] FRONT-12: Old tabs survive a new release: they reload or keep working.
+- [review] FRONT-13: What happens without internet is decided: a clear message and no lost typing at least, and real offline work only where people need it.

@@ -7,6 +7,26 @@ set -euo pipefail
 checks=("Checks" "Browser tests" "Secret scan" "Dependency review" "PR rules")
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 
+# GitHub blocks pull_request_target on public repos unless the owner allows it. The gate needs it, so
+# that it runs main's copy of the rules. Only that one file is allowed, and it never runs the pull
+# request's code. Private repos have no such block.
+gate=.github/workflows/pr-rules.yml
+gate_policy="Let the PR rules gate run"
+
+is_public() { [ "$(gh api "repos/$repo" --jq .private)" = false ]; }
+gate_allowed() {
+  gh api "repos/$repo/actions/policies" 2>/dev/null |
+    jq -e --arg name "$gate_policy" 'any(.policies[]?; .name == $name and .enforcement == "active")' >/dev/null
+}
+allow_gate() {
+  jq -n --arg name "$gate_policy" --arg gate "$gate" '{
+    name: $name,
+    enforcement: "active",
+    conditions: {workflow_path: {include: [$gate], exclude: []}},
+    rules: [{type: "restrict_action_events", parameters: {allowed_events: ["pull_request_target"]}}]
+  }' | gh api --method POST "repos/$repo/actions/policies" --input - >/dev/null
+}
+
 optional() {
   local what=$1; shift
   if gh api "$@" >/dev/null 2>&1; then echo "on:      $what"; else echo "REFUSED: $what" >&2; fi
@@ -35,6 +55,10 @@ setup() {
     -F allow_auto_merge=true -F delete_branch_on_merge=true \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null
+
+  if is_public && ! gate_allowed; then
+    allow_gate || { echo "GitHub refused the policy that lets the PR rules gate run. Nothing can merge without it." >&2; exit 1; }
+  fi
 
   # Security settings. A plan may not include all of them, so each one says if it was refused.
   optional "security alerts for packages" --method PUT "repos/$repo/vulnerability-alerts"
@@ -78,6 +102,7 @@ check() {
   else
     echo "main is not protected."; bad=1
   fi
+  if is_public && ! gate_allowed; then echo "The PR rules gate is blocked by GitHub's default policy."; bad=1; fi
   [ "$bad" = 0 ] || { echo "NOT SAFE for the work queue. Run: npm run github:setup" >&2; exit 1; }
   echo "SAFE: $repo is protected and auto-merge is on."
 }

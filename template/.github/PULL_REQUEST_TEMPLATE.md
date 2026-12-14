@@ -12,6 +12,12 @@ Closes #
 
 -
 
+## Decided for you
+
+<!-- Small choices made without asking, so that the owner can change them. -->
+
+- None
+
 ## Found, not fixed
 
 - None

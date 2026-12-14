@@ -20,6 +20,17 @@ description:
   help: One sentence about it
   validator: "{% if not description.strip() %}A description is needed{% endif %}"
 
+project_types:
+  type: str
+  multiselect: true
+  help: What kind of project is it? Choose every one that fits
+  choices:
+    "Showcase site: a public website, usually with a CMS": showcase
+    "Business web app: people sign in, with roles and real data": webapp
+    "Commerce or integration: orders, or another company's system": integration
+    "Own product: grows over time, with no client": product
+  default: [] # Nothing chosen means production stays locked.
+
 github_owner:
   type: str
   help: GitHub name of the person who approves high-risk changes

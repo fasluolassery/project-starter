@@ -1,0 +1,116 @@
+{
+  "all": {
+    "name": "Every project",
+    "questions": [
+      "Who uses it, and what is the one thing they must be able to do?",
+      "What is out of scope, and when must it be live?",
+      "Where will the test site and the live site be hosted, and who pays?"
+    ],
+    "firstIssues": ["The stack, with real checks (/setup-stack)", "The test site", "One thin path through the whole product"],
+    "ownerReads": ["Sign-in and access", "Payments", "Deleting or moving data", "New packages and paid services"],
+    "highRisk": [],
+    "launchChecks": {
+      "LAUNCH-BACKUP": { "proof": "person", "need": "Backups run by themselves, and one was restored as a test" },
+      "LAUNCH-ALERTS": { "proof": "person", "need": "Someone is told when the site is down or errors rise, and a test alert arrived" },
+      "LAUNCH-ROLLBACK": { "proof": "person", "need": "Going back to the version before was practised" }
+    }
+  },
+  "showcase": {
+    "name": "Showcase site",
+    "questions": [
+      "Which 2 or 3 sites have the right look, and what exactly is good about each?",
+      "Are the real photos, logo, colours and texts ready? Who supplies what is missing?",
+      "Which parts must the client edit alone, and which stay fixed?",
+      "Is there an old site? Which addresses and content must survive?",
+      "Where do enquiries go, and who answers them?",
+      "Which searches and places should find this site? Which languages?"
+    ],
+    "firstIssues": [
+      "The look of the home page on a phone and a computer, with real content. Everything visual waits for this",
+      "Design tokens and shared components from the approved look",
+      "Content types for what the client edits",
+      "The enquiry form, from sending to arriving"
+    ],
+    "ownerReads": ["The look of each key page", "Redirects from an old site", "Moving content"],
+    "highRisk": ["**/redirects.*", "**/robots.*"],
+    "launchChecks": {
+      "LAUNCH-LOOK": { "proof": "person", "need": "The owner approved each key page on a phone and a computer, with real content" },
+      "LAUNCH-SPEED": { "proof": "test", "need": "Key pages meet the speed limits in the spec on a phone" },
+      "LAUNCH-SEO": { "proof": "test", "need": "Every public page has its own title, description and address, and is in the sitemap" },
+      "LAUNCH-LINKS": { "proof": "test", "need": "No link, image or old address leads nowhere" },
+      "LAUNCH-EMPTY": { "proof": "test", "need": "Pages still work when the CMS has missing, very long or no content" },
+      "LAUNCH-PUBLISH": { "proof": "test", "need": "Publishing, changing and removing something in the CMS shows on the site, with no old copy left in a cache" },
+      "LAUNCH-ENQUIRY": { "proof": "test", "need": "An enquiry arrives once, a failure is shown to the visitor, and spam is limited" }
+    }
+  },
+  "webapp": {
+    "name": "Business web app",
+    "questions": [
+      "Which roles are there? For each thing in the app, who can see, add, change and delete it?",
+      "What is done on paper, in Excel or on WhatsApp today, and which step hurts most?",
+      "Does money pass through it? Who can correct a mistake, and is there a record of it?",
+      "Is there existing data to bring in, and who checks that it is right?",
+      "What personal data is kept, about children too, and for how long?",
+      "Do people use it mostly on a phone? With bad internet?"
+    ],
+    "firstIssues": [
+      "The table of roles and actions, as data that the tests read",
+      "Sign-in, accounts and the first admin",
+      "One complete daily job, from start to finish, for one role",
+      "Test data that contains no real people"
+    ],
+    "ownerReads": ["The table of roles", "How money is calculated", "Imports, and changes to many records at once"],
+    "highRisk": ["**/permissions/**", "**/permissions.*", "**/roles/**", "**/roles.*", "**/billing/**", "**/imports/**"],
+    "launchChecks": {
+      "LAUNCH-ROLES": { "proof": "test", "need": "Every role is tested against every action on the server, both allowed and refused" },
+      "LAUNCH-MONEY": { "proof": "test", "need": "Amounts are exact, rounding is tested, and a double click doesn't charge or record twice" },
+      "LAUNCH-ACCOUNTS": { "proof": "test", "need": "The last admin can't be removed, and someone who lost access is out straight away" },
+      "LAUNCH-HISTORY": { "proof": "test", "need": "Changes to money, access and personal data record who, what and when" },
+      "LAUNCH-REAL-USER": { "proof": "person", "need": "One real person from each role did their daily job on the test site without help" }
+    }
+  },
+  "integration": {
+    "name": "Commerce or integration",
+    "questions": [
+      "What is the exact contract with the other system: fields, formats, sign-in, limits? Is there a document and a test system?",
+      "Who is the contact on their side, and how long do answers take?",
+      "Which system is right when the two disagree, on prices, stock or order status?",
+      "What should happen when they are slow, down, or send the same thing twice?",
+      "Do several customers share this system? What must each never see?"
+    ],
+    "firstIssues": [
+      "The contract, written down with real examples",
+      "A fake version of the other system, which can also fail and be slow",
+      "One order from start to finish against the fake",
+      "The same order against their real test system, as early as they allow"
+    ],
+    "ownerReads": ["The contract", "Prices and order states", "Keys and sign-in with the other system"],
+    "highRisk": ["**/integrations/**", "**/contracts/**", "**/checkout/**", "**/pricing/**", "**/orders/**"],
+    "launchChecks": {
+      "LAUNCH-CONTRACT": { "proof": "test", "need": "What we send and accept matches the written contract, and anything else is refused" },
+      "LAUNCH-FAILURE": { "proof": "test", "need": "When the other system is slow, down or answers with nonsense, no order is lost and the person is told" },
+      "LAUNCH-REPEAT": { "proof": "test", "need": "The same request twice makes one order" },
+      "LAUNCH-ORDER": { "proof": "test", "need": "A full order works in a browser, from the first page to the confirmation" },
+      "LAUNCH-SEPARATE": { "proof": "test", "need": "One customer can never see another customer's prices, orders or people" },
+      "LAUNCH-REAL-SYSTEM": { "proof": "person", "need": "A full order went through the other company's real test system" }
+    }
+  },
+  "product": {
+    "name": "Own product",
+    "questions": [
+      "What is the smallest version you would use yourself every day?",
+      "Which ideas are for later? Write them down, so that they stop coming back",
+      "Does it work offline, or on several devices? Which copy wins?",
+      "How will you know that it is worth continuing?"
+    ],
+    "firstIssues": ["The smallest useful version, on one screen", "How saved data is versioned and upgraded"],
+    "ownerReads": ["Anything that makes the scope bigger", "Changes to the format of saved data"],
+    "highRisk": ["**/schema/**", "**/schema.*"],
+    "launchChecks": {
+      "LAUNCH-UPGRADE": { "proof": "test", "need": "Data saved by the version before opens correctly in this one" },
+      "LAUNCH-OFFLINE": { "proof": "test", "need": "Losing the connection loses no work, and changes from two devices don't silently overwrite each other" },
+      "LAUNCH-EXPORT": { "proof": "test", "need": "A person can take out all of their data, and delete it" },
+      "LAUNCH-SIZE": { "proof": "test", "need": "The first load stays under the size limit in the spec" }
+    }
+  }
+}

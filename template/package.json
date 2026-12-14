@@ -13,6 +13,8 @@
     "test:rules": "node --test \"scripts/*.test.ts\"",
     "github:setup": "bash scripts/github.sh setup",
     "github:check": "bash scripts/github.sh check",
+    "project:guide": "node scripts/project-guide.ts",
+    "check:launch": "node scripts/check-launch.ts",
     "queue:next": "node scripts/next-issue.ts",
     "prepare": "husky"
   },

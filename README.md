@@ -13,6 +13,19 @@ bin/starter update ~/path/to/project       # bring newer template changes into i
 
 Needs Node 24, Python 3, `jq` and `gh`.
 
+## Project types
+
+`new` asks what kind of project it is. Choose more than one for a mix.
+
+| Type | Examples | What it adds |
+|---|---|---|
+| `showcase` | Restaurant, company or community site with a CMS | Look first. Speed, search, publishing and enquiry checks |
+| `webapp` | Academy, CRM, internal tool | Roles first. Access, money and history checks |
+| `integration` | Shop, or another company's system such as SAP | Contract first. Failure, repeat and full order checks |
+| `product` | Our own app | Smallest version first. Upgrade, offline and size checks |
+
+Each type brings its planning questions, first issues, files the owner must read, and **launch checks: production stays locked until each has proof**. It is all in `template/.github/project-types.json`. To choose or change a type later, run `bin/starter update <folder> -d project_types='[webapp]'`.
+
 ## How it stays up to date
 
 | Change | How it gets in |

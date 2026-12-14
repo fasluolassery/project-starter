@@ -18,7 +18,7 @@ export type PullRequest = {
 const TITLE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: \S.*$/
 const ISSUE = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#\d+\b/i
 const COMMENT = /<!--[\s\S]*?(?:-->|$)/g
-const TEST_FILE = /(?:^|\/)(?:tests?|e2e|__tests__)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/
+export const TEST_FILE = /(?:^|\/)(?:tests?|e2e|__tests__)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/
 const PACKAGE_LISTS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']
 
 export const highRiskFiles = (files: string[], patterns: string[]): string[] =>

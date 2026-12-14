@@ -13,6 +13,8 @@ You review a pull request that someone else wrote. Find what is wrong with it. D
    - Would each new test fail if the feature were broken?
    - Who can read or change this data? Is anything from a visitor trusted without a check?
    - What happens with empty, very long, repeated or failed input?
+   - Does a test with a `LAUNCH-` ID in its title really prove that check, as `npm run project:guide` words it?
+   - Is a big decision hidden under "Decided for you"?
    - Is a check weaker than before: a skipped or emptied test, a disabled lint rule, a swallowed error?
    - Does it act like a high-risk change that `.github/pr-rules.json` missed?
 4. Try to prove each problem wrong before reporting it. Leave out taste and style.

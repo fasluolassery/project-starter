@@ -1,6 +1,8 @@
 {
   "approvers": ["{{ github_owner }}"],
   "requireIssue": true,
+  "types": {{ project_types | to_json }},
+  "launchChecksNotNeeded": {},
   "highRisk": [
     ".github/**",
     ".claude/**",

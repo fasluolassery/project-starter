@@ -5,7 +5,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 "$root/bin/starter" new "$tmp/project" --vcs-ref HEAD --defaults \
-  -d project_name="Tom & Ana's \"Café\"" -d description='A test: "quotes" & <tags>'
+  -d project_name="Tom & Ana's \"Café\"" -d description='A test: "quotes" & <tags>' \
+  -d project_types='[showcase, webapp]'
 cd "$tmp/project"
 must_fail() { local why=$1; shift; if "$@" >/dev/null 2>&1; then echo "Should have failed: $why" >&2; exit 1; fi; echo "ok, refused: $why"; }
 
@@ -15,6 +16,8 @@ npm run test:e2e
 grep -q "Tom & Ana's \"Café\"" AGENTS.md README.md
 if grep -rn '{{ ' --include='*.md' --exclude-dir=node_modules . ; then echo "Unfilled answers" >&2; exit 1; fi
 
+npm run project:guide | grep -q "Business web app"
+must_fail "a launch with no proof" npm run check:launch
 must_fail "a vague commit message" git commit --allow-empty -m "stuff"
 mkdir app && echo 'export default 1' > app/page.tsx
 must_fail "an app with no checks" npm run check
@@ -30,4 +33,10 @@ git commit -qam "docs: our own work"
 "$root/bin/starter" update "$tmp/older" --vcs-ref HEAD
 grep -q "our own spec" docs/spec.md && grep -q "Our own rule" AGENTS.md
 npm run check
+must_fail "a launch with no project type" npm run check:launch
+
+# Choosing the type later works too.
+git add -A && git commit -qm "chore: update from the template"
+"$root/bin/starter" update "$tmp/older" --vcs-ref HEAD -d project_types='[integration]'
+npm run project:guide | grep -q "Commerce or integration"
 echo "The template works, and $last can be updated to it."

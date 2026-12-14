@@ -65,4 +65,5 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci --no-audit --no-fund
+      - run: npm run check:launch
       - run: npm run deploy:production # Fails until the project has this command.

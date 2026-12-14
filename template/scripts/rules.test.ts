@@ -4,6 +4,7 @@ import { test } from 'node:test'
 
 import { appFiles } from './no-app-yet.ts'
 import { highRiskFiles, type PullRequest, problemsWith, type Rules } from './pr-rules.ts'
+import { chosenTypes, missingProof, type ProjectType, readRules, type Settings } from './project-type.ts'
 import { blockersOf, nextIssue } from './queue.ts'
 
 const rules = JSON.parse(readFileSync('.github/pr-rules.json', 'utf8')) as Rules
@@ -95,4 +96,57 @@ test('blockers are read from plain text and from the issue form', () => {
 test('app code is noticed, and workflow files are not', () => {
   assert.deepEqual(appFiles(['scripts/queue.ts', 'commitlint.config.mjs', 'docs/spec.md']), [])
   assert.deepEqual(appFiles(['app/page.tsx', 'server.py']), ['app/page.tsx', 'server.py'])
+})
+
+const types = JSON.parse(readFileSync('.github/project-types.json', 'utf8')) as Record<string, ProjectType>
+const settings = (change: Partial<Settings>): Settings => ({ ...rules, types: ['webapp'], launchChecksNotNeeded: {}, ...change })
+const missing = (change: Partial<Settings>, files: { path: string; text: string }[]) => {
+  const s = settings(change)
+  return missingProof(s, chosenTypes(s.types ?? [], types), files)
+}
+
+test('every project type is complete, and each launch check ID is used once', () => {
+  const ids = Object.values(types).flatMap((t) => Object.keys(t.launchChecks))
+  assert.equal(new Set(ids).size, ids.length)
+  for (const [name, type] of Object.entries(types)) {
+    assert.ok(type.questions.length && type.firstIssues.length && type.ownerReads.length, name)
+    for (const [id, check] of Object.entries(type.launchChecks)) {
+      assert.match(id, /^LAUNCH-[A-Z-]+$/)
+      assert.ok(['test', 'person'].includes(check.proof) && check.need, id)
+    }
+  }
+})
+
+test('an unknown project type is refused', () => {
+  assert.throws(() => chosenTypes(['webap'], types), /not a project type/)
+})
+
+test('production stays locked with no type chosen, or with no proof', () => {
+  assert.equal(missing({ types: [] }, []).length, 1)
+  assert.equal(missing({}, []).length, Object.keys({ ...types.all.launchChecks, ...types.webapp.launchChecks }).length)
+})
+
+test('proof must be the right kind, in the right place, with the exact ID', () => {
+  const lacks = (id: string, path: string, text: string) => missing({}, [{ path, text }]).some((m) => m.startsWith(`${id} `))
+  assert.equal(lacks('LAUNCH-ROLES', 'tests/roles.ts', "test('LAUNCH-ROLES: every role')"), false)
+  assert.equal(lacks('LAUNCH-ROLES', 'docs/notes.md', 'LAUNCH-ROLES'), true)
+  assert.equal(lacks('LAUNCH-ROLES', 'tests/roles.ts', 'LAUNCH-ROLES-LATER'), true)
+  assert.equal(lacks('LAUNCH-BACKUP', 'docs/launch/LAUNCH-BACKUP.md', 'Restored by A on 1 May'), false)
+  assert.equal(lacks('LAUNCH-BACKUP', 'docs/launch/LAUNCH-BACKUP.md', ' '), true)
+})
+
+test('a check can be left out only with a reason', () => {
+  const before = missing({}, []).length
+  assert.equal(missing({ launchChecksNotNeeded: { 'LAUNCH-MONEY': 'No money passes through it' } }, []).length, before - 1)
+  assert.equal(missing({ launchChecksNotNeeded: { 'LAUNCH-MONEY': '' } }, []).length, before)
+})
+
+test('mixed projects get the checks of both types', () => {
+  const both = missing({ types: ['showcase', 'webapp'] }, []).join()
+  assert.match(both, /LAUNCH-SEO[\s\S]*LAUNCH-ROLES/)
+})
+
+test("the gate also guards the risky files of this project's own types", () => {
+  const own = chosenTypes((rules as Settings).types ?? [], types).flatMap((t) => t.highRisk)
+  assert.deepEqual(readRules().highRisk, [...rules.highRisk, ...own])
 })

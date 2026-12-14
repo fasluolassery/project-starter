@@ -6,6 +6,8 @@
       "Bash(npm run db:up)",
       "Bash(npm run github:check)",
       "Bash(npm run queue:next)",
+      "Bash(npm run project:guide)",
+      "Bash(npm run check:launch)",
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git switch *)",

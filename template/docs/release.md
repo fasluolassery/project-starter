@@ -20,8 +20,17 @@ Run the same workflow with the full commit of the last good version. A database 
 
 ## Before the first launch
 
-- [ ] Backups run, and one has been restored as a test
-- [ ] Someone is told when the site goes down or errors rise
+Production stays locked until every launch check has proof. `npm run check:launch` shows what is missing, and `npm run project:guide` explains each one.
+
+| Kind | Proof |
+|---|---|
+| `test` | A test with the ID in its title, for example `LAUNCH-LINKS: no link leads nowhere` |
+| `person` | `docs/launch/<ID>.md`: who checked, when, and what they saw |
+
+If one doesn't apply, add it to `launchChecksNotNeeded` in `.github/pr-rules.json` with the reason. The owner approves that file.
+
+Also look at these by hand:
+
 - [ ] The domain, HTTPS and email sending work
 - [ ] Test accounts and test content are gone
 - [ ] Privacy and cookie pages match what the site really collects

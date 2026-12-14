@@ -7,8 +7,14 @@
 - Push to `main`, force-push, or skip a check, a lint rule or a test to get something merged.
 - Add the `owner-approved` or `ready` label. Only {{ github_owner }} does, after reading the work.
 - Commit secrets, server details or customer data.
-- Guess what the owner wants. Open a Decision issue with options and a recommendation.
+- Make a big decision for the owner. See "Who decides".
 - Send real emails, payments or enquiries while testing.
+
+## Who decides
+
+**Decide small things yourself**, and list them under "Decided for you" in the pull request. A thing is small when it can be changed later in one short pull request: names, spacing, wording, the order of fields, which helper to use. Follow the spec and the code that is already there, and pick the simpler option.
+
+**Ask the owner** when a choice costs money, is hard to undo, changes who can see or do something, changes the approved look or scope, or when the spec disagrees with itself. Open a Decision issue with lettered options and a recommendation. Collect questions and ask them together. Don't stop work that doesn't depend on the answer.
 
 ## How much care a change needs
 
@@ -22,7 +28,7 @@
 
 ## How work flows
 
-1. **Plan:** `/plan-project` turns an idea into a spec, decisions and small issues.
+1. **Plan:** `/plan-project` turns an idea into a spec, decisions and small issues. `npm run project:guide` shows what this type of project needs.
 2. **Set up:** `/setup-stack` adds the newest version of the chosen stack, with real checks.
 3. **Approve:** the owner labels issues `ready`.
 4. **Build:** `/work-queue` takes ready issues one at a time, up to a merged pull request.
@@ -31,6 +37,7 @@
 
 ## Each change
 
+- One builder per issue, marked `in-progress`. If one AI tool builds it, another may review it, but not build it too.
 - One issue, one branch (`feat/12-contact-form`), one pull request that says `Closes #12`.
 - Aim for under 300 changed lines, not counting generated files. Split bigger work.
 - Conventional Commit titles: `feat(web): add the contact form`.

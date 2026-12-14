@@ -1,8 +1,8 @@
 /** Run by the "PR rules" check. Reads the pull request from GitHub as data, never as code. */
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 
-import { type Manifest, problemsWith, type Rules } from './pr-rules.ts'
+import { type Manifest, problemsWith } from './pr-rules.ts'
+import { readRules } from './project-type.ts'
 
 type Pull = {
   title: string
@@ -28,7 +28,7 @@ const manifest = (path: string, commit: string): Manifest =>
     gh('-H', 'Accept: application/vnd.github.raw+json', `repos/${REPO}/contents/${encodeURI(path)}?ref=${commit}`),
   )
 
-const rules: Rules = JSON.parse(readFileSync('.github/pr-rules.json', 'utf8'))
+const rules = readRules()
 const pull: Pull = JSON.parse(gh(`repos/${REPO}/pulls/${PR}`))
 const files = all<File>(`pulls/${PR}/files`)
 const approval = pull.labels.some((l) => l.name === LABEL)

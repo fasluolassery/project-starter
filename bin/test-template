@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Makes a throwaway project from the newest commit here and checks that its workflow works.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+"$root/bin/starter" new "$tmp/project" --vcs-ref HEAD --defaults \
+  -d project_name="Tom & Ana's \"Café\"" -d description='A test: "quotes" & <tags>'
+cd "$tmp/project"
+must_fail() { local why=$1; shift; if "$@" >/dev/null 2>&1; then echo "Should have failed: $why" >&2; exit 1; fi; echo "ok, refused: $why"; }
+
+npm run check
+npm run test:e2e
+[ -z "$(git status --porcelain)" ] || { git status --short; exit 1; }
+grep -q "Tom & Ana's \"Café\"" AGENTS.md README.md
+if grep -rn '{{ ' --include='*.md' --exclude-dir=node_modules . ; then echo "Unfilled answers" >&2; exit 1; fi
+
+must_fail "a vague commit message" git commit --allow-empty -m "stuff"
+mkdir app && echo 'export default 1' > app/page.tsx
+must_fail "an app with no checks" npm run check
+must_fail "an app with no browser tests" npm run test:e2e
+echo "The template works."

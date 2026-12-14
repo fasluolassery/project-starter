@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# bin/starter new <folder>      make a project from the newest released version of this template
+# bin/starter update <folder>   bring this template's improvements into an existing project
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+usage() { sed -n '2,3s/^# //p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || usage
+action=$1 folder=$2
+shift 2
+
+copier="$root/.venv/bin/copier"
+if [ ! -x "$copier" ] || ! "$root/.venv/bin/pip" freeze | grep -qxFf "$root/requirements.txt"; then
+  python3 -m venv "$root/.venv"
+  "$root/.venv/bin/pip" install --quiet --disable-pip-version-check -r "$root/requirements.txt"
+fi
+
+case "$action" in
+  new)
+    if [ -e "$folder" ] && [ -n "$(ls -A "$folder")" ]; then echo "$folder is not empty." >&2; exit 1; fi
+    "$copier" copy "$@" "$root" "$folder"
+    cd "$folder"
+    git init --quiet -b main
+    npm ci --no-audit --no-fund
+    git add -A
+    git commit --quiet -m "chore: start from the project starter"
+    echo "Ready: $folder. Next: read README.md, then run /plan-project in Claude Code."
+    ;;
+  update)
+    cd "$folder"
+    [ -z "$(git status --porcelain)" ] || { echo "Commit or stash your changes first." >&2; exit 1; }
+    git switch --quiet -c "chore/template-update-$(date +%Y%m%d-%H%M%S)"
+    "$copier" update --defaults "$@"
+    if grep -rlE '^<<<<<<< ' --exclude-dir={node_modules,.git,.next} . ; then
+      echo "The files above need a person or Claude to settle them. Then run: npm install && npm run check"
+      exit 1
+    fi
+    npm install --no-audit --no-fund
+    echo "Updated on a new branch, not committed. Look at git diff, run npm run check, then open a pull request."
+    ;;
+  *) usage ;;
+esac

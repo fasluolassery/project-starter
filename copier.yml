@@ -1,0 +1,26 @@
+# Questions asked when a project is made. Answers are kept in the project's .copier-answers.yml.
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_templates_suffix: .jinja
+
+# These belong to the project once it exists, so updates leave them alone.
+_skip_if_exists:
+  - README.md
+  - docs/spec.md
+  - docs/stack.md
+  - package-lock.json # bin/starter rebuilds it
+
+project_name:
+  type: str
+  help: Project name, as visitors see it
+  validator: "{% if not project_name.strip() %}A name is needed{% endif %}"
+
+description:
+  type: str
+  help: One sentence about it
+  validator: "{% if not description.strip() %}A description is needed{% endif %}"
+
+github_owner:
+  type: str
+  help: GitHub name of the person who approves high-risk changes
+  default: fasluolassery

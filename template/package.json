@@ -1,0 +1,21 @@
+{
+  "name": "project",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npm run test:rules && npm run check:app",
+    "check:app": "node scripts/no-app-yet.ts check:app",
+    "test:e2e": "node scripts/no-app-yet.ts test:e2e",
+    "test:rules": "node --test \"scripts/*.test.ts\"",
+    "github:setup": "bash scripts/github.sh setup",
+    "github:check": "bash scripts/github.sh check",
+    "queue:next": "node scripts/next-issue.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7"
+  }
+}

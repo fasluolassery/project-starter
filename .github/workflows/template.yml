@@ -1,0 +1,29 @@
+name: Template
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 4 * * 1' # Every Monday, so a broken template is found before a project needs it.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: A new project works
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: template/.nvmrc
+      - run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+      - run: bin/test-template

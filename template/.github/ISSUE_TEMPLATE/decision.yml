@@ -1,0 +1,18 @@
+name: Decision
+description: A choice only the owner can make.
+labels: [needs-decision]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What must be chosen, and what is waiting for it?
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its main gain and cost. Say which one you recommend.
+    validations:
+      required: true

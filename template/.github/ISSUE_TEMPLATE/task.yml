@@ -1,0 +1,35 @@
+name: Task
+description: One piece of work, small enough for one pull request.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What to build or change, and why. Name the part of docs/spec.md it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist that a test or a person can answer yes or no.
+      placeholder: |
+        - [ ] The form shows an error when the email is missing
+        - [ ] A browser test sends the form on a phone and a computer
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Don't touch
+      description: What is out of scope.
+    validations:
+      required: true
+  - type: input
+    id: blocked
+    attributes:
+      label: Blocked by
+      description: Issues that must be finished first, or "none".
+      placeholder: "#3, #4"
+    validations:
+      required: true

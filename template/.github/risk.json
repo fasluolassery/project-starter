@@ -1,0 +1,19 @@
+{
+  "highRisk": [
+    ".github/**",
+    ".claude/**",
+    ".husky/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "scripts/**",
+    "**/Dockerfile",
+    "**/docker-compose*.yml",
+    "**/auth/**",
+    "**/auth.*",
+    "**/access/**",
+    "**/access.*",
+    "**/migrations/**",
+    "**/payments/**",
+    "**/webhooks/**"
+  ]
+}

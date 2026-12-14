@@ -1,0 +1,39 @@
+# Rules for AI tools: {{ project_name }}
+
+[`docs/spec.md`](docs/spec.md) is the source of truth. [`docs/stack.md`](docs/stack.md) explains the code. Read both, and the issue, before writing code. Framework versions here may be newer than your training data, so check the docs inside `node_modules` or online first.
+
+## Never
+
+- Push to `main`, force-push, or skip a check, a lint rule or a test to get something merged.
+- Add the `owner-approved` or `ready` label. Only {{ github_owner }} does, after reading the work.
+- Commit secrets, server details or customer data.
+- Guess what the owner wants. Open a Decision issue with options and a recommendation.
+- Send real emails, payments or enquiries while testing.
+
+## How much care a change needs
+
+| Risk | Examples | What happens |
+|---|---|---|
+| Low | Text, docs, styles, small package updates | Merges itself when the checks pass |
+| Medium | New pages, features, content types | Same, after a review by the `pr-reviewer` agent |
+| High | Sign-in, access rules, payments, deleting data, CI, these rules | Waits for the owner |
+
+`.github/risk.json` lists the high-risk files, and the "PR rules" check enforces it. Treat a change as high risk if it *acts* like one, even when its files aren't listed, and add the missing path in the same pull request. A new package or paid service is always the owner's decision.
+
+## How work flows
+
+1. **Plan:** `/plan-project` turns an idea into a spec, decisions and small issues.
+2. **Set up:** `/setup-stack` adds the newest version of the chosen stack, with real checks.
+3. **Approve:** the owner labels issues `ready`.
+4. **Build:** `/work-queue` takes ready issues one at a time, up to a merged pull request.
+5. **Learn:** `/retro` sends improvements back to the starter template.
+
+## Each change
+
+- One issue, one branch (`feat/12-contact-form`), one pull request that says `Closes #12`.
+- Aim for under 300 changed lines, not counting generated files. Split bigger work.
+- Conventional Commit titles: `feat(web): add the contact form`.
+- A new behaviour needs a test that fails without it. Each new page gets a browser test on a phone and a computer.
+- Run `npm run check` and `npm run test:e2e` before opening a pull request.
+- Say what you ran and what you didn't. Put anything else you notice under "Found, not fixed".
+- Write in plain English: short sentences and everyday words.

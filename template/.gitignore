@@ -1,0 +1,19 @@
+node_modules/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# settings and keys
+.env*
+!.env.example
+*.pem
+*.key
+
+# build and test output
+.next/
+dist/
+build/
+out/
+coverage/
+playwright-report/
+test-results/

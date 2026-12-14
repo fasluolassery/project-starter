@@ -8,6 +8,7 @@ _skip_if_exists:
   - README.md
   - docs/spec.md
   - docs/stack.md
+  - docs/playbook/local.md
   - package-lock.json # bin/starter rebuilds it
 
 project_name:

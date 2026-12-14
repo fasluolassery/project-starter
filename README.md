@@ -26,6 +26,17 @@ Needs Node 24, Python 3, `jq` and `gh`.
 
 Each type brings its planning questions, first issues, files the owner must read, and **launch checks: production stays locked until each has proof**. It is all in `template/.github/project-types.json`. To choose or change a type later, run `bin/starter update <folder> -d project_types='[webapp]'`.
 
+## The playbook
+
+`template/docs/playbook` is the list nobody has to remember: 21 guides and about 240 short rules.
+
+- **Product quality:** goals, brand, UX, look, components, motion, frontend, accessibility, speed, search, CMS, security, privacy and law, running it, handover
+- **Engineering standards:** architecture and folders, code quality and conventions, API, data, integrations, testing
+
+Each rule says who proves it: a tool, a test, the reviewer or the owner. An issue names the two to four guides it needs, so nobody reads everything. After planning, the `gap-finder` agent looks for what was forgotten, from the side of a visitor, an attacker, an accountant and others.
+
+`sources.json` links each topic of seven known standards to our rules. A test fails when a topic has neither a rule nor a reason.
+
 ## How it stays up to date
 
 | Change | How it gets in |
@@ -36,7 +47,7 @@ Each type brings its planning questions, first issues, files the owner must read
 | Lessons from projects | `/retro` in a project proposes them here |
 | A better framework or tool | Try it on one small project first, then bring it here |
 
-**Every three months, spend an hour on this:** which checks never caught anything, which tools have been overtaken, and what can be deleted?
+**Every three months, spend an hour on this:** compare the playbook with the newest versions of its standards and update the date in `sources.json`. Then: which rules and checks never caught anything, which tools have been overtaken, and what can be deleted?
 
 ## What protects a project
 

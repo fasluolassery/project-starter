@@ -17,10 +17,13 @@ grep -q "Tom & Ana's \"Café\"" AGENTS.md README.md
 if grep -rn '{{ ' --include='*.md' --exclude-dir=node_modules . ; then echo "Unfilled answers" >&2; exit 1; fi
 
 npm run project:guide | grep -q "Business web app"
+npm run playbook | grep -q "^motion"
+npm run playbook -- architecture | grep -q "ARCH-01"
 must_fail "a launch with no proof" npm run check:launch
 must_fail "a vague commit message" git commit --allow-empty -m "stuff"
 mkdir app && echo 'export default 1' > app/page.tsx
 must_fail "an app with no checks" npm run check
+must_fail "an app with no structure check" npm run check:structure
 must_fail "an app with no browser tests" npm run test:e2e
 
 # A project made from the last released version can take this one, and keeps its own work.

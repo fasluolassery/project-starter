@@ -1,0 +1,68 @@
+name: Deploy
+
+# Staging: by itself, after CI passes on main.
+# Production: by hand, for a commit that passed CI on main. The owner approves it on GitHub.
+# To go back to an older version, run this again with that version's commit.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit to release. Empty means the newest on main
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  staging:
+    name: Staging
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    concurrency:
+      group: deploy-staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run deploy:staging --if-present
+
+  production:
+    name: Production
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: deploy-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only a commit that is on main and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Give the full 40-character commit."; exit 1; }
+          git merge-base --is-ancestor "$COMMIT" HEAD || { echo "::error::That commit is not on main."; exit 1; }
+          passed=$(gh run list --workflow CI --branch main --event push --commit "$COMMIT" --status success --json databaseId --jq length)
+          [ "$passed" -gt 0 ] || { echo "::error::CI has not passed for that commit."; exit 1; }
+          git checkout --quiet "$COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run deploy:production # Fails until the project has this command.

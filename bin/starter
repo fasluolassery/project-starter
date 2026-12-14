@@ -9,9 +9,10 @@ action=$1 folder=$2
 shift 2
 
 copier="$root/.venv/bin/copier"
-if [ ! -x "$copier" ] || ! "$root/.venv/bin/pip" freeze | grep -qxFf "$root/requirements.txt"; then
-  python3 -m venv "$root/.venv"
+if [ ! -x "$copier" ] || ! cmp -s "$root/requirements.txt" "$root/.venv/installed.txt"; then
+  python3 -m venv --clear "$root/.venv"
   "$root/.venv/bin/pip" install --quiet --disable-pip-version-check -r "$root/requirements.txt"
+  cp "$root/requirements.txt" "$root/.venv/installed.txt"
 fi
 
 case "$action" in

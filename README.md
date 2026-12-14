@@ -25,6 +25,21 @@ Needs Node 24, Python 3, `jq` and `gh`.
 
 **Every three months, spend an hour on this:** which checks never caught anything, which tools have been overtaken, and what can be deleted?
 
+## What protects a project
+
+| Risk | What stops it |
+|---|---|
+| Broken code | Checks and browser tests must pass, for admins too |
+| An app with no tests | The checks fail until real ones are connected |
+| Weakening the checks | Changed commands, deleted tests and edited check settings wait for the owner |
+| A pull request editing its own gate | The gate always runs `main`'s copy |
+| A sneaky approval | Only the owner's label counts, and new commits remove it |
+| Leaked secrets | Blocked when pushed, and the whole history is scanned |
+| Bad packages or actions | New packages wait for the owner, known holes are refused, actions are pinned to exact commits |
+| A bad release | Production only takes a commit that passed CI, after approval, and can go back |
+
+**What it can't do:** if Claude works through the owner's own GitHub login, GitHub can't tell them apart. A separate GitHub account for Claude turns the approval into a real lock.
+
 ## Release a version
 
 Projects get the newest **tag**, not the newest commit. After merging:

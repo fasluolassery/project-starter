@@ -17,7 +17,8 @@ You review a pull request that someone else wrote. Find what is wrong with it. D
    - Is a big decision hidden under "Decided for you"?
    - Is a check weaker than before: a skipped or emptied test, a disabled lint rule, a swallowed error?
    - Does it act like a high-risk change that `.github/pr-rules.json` missed?
-4. Try to prove each problem wrong before reporting it. Leave out taste and style.
+   - Read the playbook guides the issue names, and `code`. For new files or backend work, also `architecture`. Check the `review` rules that this change touches, and give the rule ID with each problem.
+4. Try to prove each problem wrong before reporting it. Leave out taste, and rules that don't matter at this size.
 
 Finish with exactly one of these, then the problems with file, line and how it fails:
 

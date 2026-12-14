@@ -2,6 +2,12 @@
 
 [`docs/spec.md`](docs/spec.md) is the source of truth. [`docs/stack.md`](docs/stack.md) explains the code. Read both, and the issue, before writing code. Framework versions here may be newer than your training data, so check the docs inside `node_modules` or online first.
 
+## The playbook
+
+[`docs/playbook`](docs/playbook) holds what good work here must think about, so that nobody has to remember it: product quality (users, design, speed, security, law) and engineering standards (architecture, code, API, data, tests). `npm run playbook` lists the guides. **Before starting, read the ones the issue names, and always `code`.** For backend work or new files, also read `architecture`.
+
+Each rule says who proves it: `tool` (a linter or scanner in CI), `test`, `review` (the `pr-reviewer` agent) or `owner`. A rule may be broken for a good reason: say which and why in the pull request. Follow what fits the size of the work, and don't build things only to satisfy a list.
+
 ## Never
 
 - Push to `main`, force-push, or skip a check, a lint rule or a test to get something merged.

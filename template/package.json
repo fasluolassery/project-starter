@@ -7,12 +7,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "npm run test:rules && npm run check:app",
+    "check": "npm run test:rules && npm run check:structure && npm run check:app",
+    "check:structure": "node scripts/no-app-yet.ts check:structure",
     "check:app": "node scripts/no-app-yet.ts check:app",
     "test:e2e": "node scripts/no-app-yet.ts test:e2e",
     "test:rules": "node --test \"scripts/*.test.ts\"",
     "github:setup": "bash scripts/github.sh setup",
     "github:check": "bash scripts/github.sh check",
+    "playbook": "node scripts/playbook.ts",
     "project:guide": "node scripts/project-guide.ts",
     "check:launch": "node scripts/check-launch.ts",
     "queue:next": "node scripts/next-issue.ts",

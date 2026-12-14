@@ -26,6 +26,14 @@ body:
     validations:
       required: true
   - type: input
+    id: guides
+    attributes:
+      label: Guides
+      description: Playbook guides this needs. `npm run playbook` lists them.
+      placeholder: components, motion, accessibility
+    validations:
+      required: true
+  - type: input
     id: blocked
     attributes:
       label: Blocked by

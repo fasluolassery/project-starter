@@ -66,7 +66,7 @@ test('deleting a test waits for the owner', () => {
 })
 
 test('the risk list covers the workflow itself and sensitive code', () => {
-  const risky = ['.github/pr-rules.json', '.claude/skills/work-queue/SKILL.md', 'scripts/check-pr.ts', 'src/auth.ts', 'src/cms/access.ts', 'apps/api/src/payments/pay.ts', 'app/api/webhooks/stripe/route.ts', 'Dockerfile', 'playwright.config.ts']
+  const risky = ['.github/pr-rules.json', '.claude/skills/work-queue/SKILL.md', 'scripts/check-pr.ts', 'src/auth.ts', 'src/cms/access.ts', 'apps/api/src/payments/pay.ts', 'app/api/webhooks/stripe/route.ts', 'Dockerfile', 'playwright.config.ts', 'docs/playbook/security.md', '.dependency-cruiser.cjs']
   assert.deepEqual(highRiskFiles(risky, rules.highRisk), risky)
   assert.deepEqual(highRiskFiles(['app/about/page.tsx', 'docs/spec.md', 'package.json'], rules.highRisk), [])
 })

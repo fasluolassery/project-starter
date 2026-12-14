@@ -18,16 +18,20 @@ Read `docs/` and anything the owner gives you, and answer what you can from that
 - Which stack fits. Research what is current today and recommend one: don't repeat the last project's choice out of habit
 - Keep the website, API and admin in one repo, unless different teams or customers need them apart
 
+Then run `npm run playbook -- --owner`. Settle what matters for this project from the brief, put the few real choices into the same batch of questions, and leave the rest for the issue where it comes up.
+
 ## 2. Write it down
 
 - `docs/spec.md`: replace every placeholder. Give each need an ID (`REQ-001`) and a way to check it.
 - `docs/decisions/NNNN-title.md`: one per choice that would be expensive to change, from `0000-template.md`.
 
+**Then ask what is missing.** Give the `gap-finder` agent only the repo, not your reasoning. Fix what it is right about. Show the owner the gaps that need a choice, and note the ones left out on purpose under "Out of scope".
+
 Open these as a pull request, and wait until the owner approves the spec.
 
 ## 3. Split into issues
 
-Use the headings from `.github/ISSUE_TEMPLATE/task.yml`: What, Done when, Don't touch, Blocked by.
+Use the headings from `.github/ISSUE_TEMPLATE/task.yml`: What, Done when, Don't touch, Guides, Blocked by. Name two to four guides from `npm run playbook`, not all of them.
 
 - Each issue is one pull request, aiming for under 300 changed lines, and leaves the site working.
 - "Done when" can be answered yes or no. Looks can't be tested, so "looks good" is not allowed.

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 import { appFiles } from './no-app-yet.ts'
 import { highRiskFiles, type PullRequest, problemsWith, type Rules } from './pr-rules.ts'
-import { chosenTypes, missingProof, type ProjectType, type Settings } from './project-type.ts'
+import { chosenTypes, missingProof, type ProjectType, readRules, type Settings } from './project-type.ts'
 import { blockersOf, nextIssue } from './queue.ts'
 
 const rules = JSON.parse(readFileSync('.github/pr-rules.json', 'utf8')) as Rules
@@ -144,4 +144,9 @@ test('a check can be left out only with a reason', () => {
 test('mixed projects get the checks of both types', () => {
   const both = missing({ types: ['showcase', 'webapp'] }, []).join()
   assert.match(both, /LAUNCH-SEO[\s\S]*LAUNCH-ROLES/)
+})
+
+test("the gate also guards the risky files of this project's own types", () => {
+  const own = chosenTypes((rules as Settings).types ?? [], types).flatMap((t) => t.highRisk)
+  assert.deepEqual(readRules().highRisk, [...rules.highRisk, ...own])
 })
